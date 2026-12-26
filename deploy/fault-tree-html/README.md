@@ -58,4 +58,4 @@ Ubuntu 24.04 如果尚未安装 venv，可执行 `sudo apt install python3.12-ve
 
 ## 工作精度模式
 
-本存缴版本已把 `fta_algorithm.py` 更新为可调工作精度版：默认 `CS_MAX_SCALE=28` 与 FreeFta V1.3 逐位兼容；计算前调用 `fta_algorithm.set_cs_max_scale('auto', r=28)` 可按模型结构自动选择小数 scale 上限，调用 `fta_algorithm.set_cs_max_scale(28)` 恢复兼容模式。
+本存缴版本的 `fta_algorithm.py` 依据公开文献独立实现（NUREG-0492、Rauzy 1993、Bryant 1986），不含第三方桌面软件的源代码或反编译派生内容。默认 `CS_MAX_SCALE=28`；计算前调用 `fta_algorithm.set_cs_max_scale('auto', r=28)` 可按模型结构自动选择工作精度，调用 `fta_algorithm.set_cs_max_scale(28)` 恢复默认档。输入概率以十进制字符串直接构造 Decimal，不经浮点转换；`P(T)=0` 时临界重要度返回 `NaN` 并给出显式提示。

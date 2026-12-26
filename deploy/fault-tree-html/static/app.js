@@ -423,7 +423,7 @@ function edgePathFor(fromId, toId) {
 function render() {
   svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
 
-  /* 画连线：父门底部 -> 子事件顶部（沿 FreeFta 正交走线风格） */
+  /* 画连线：父门底部 -> 子事件顶部（正交折线走线） */
   edgeLayer.textContent = "";
   edgeEls.length = 0;
   model.edges.forEach(e => {
@@ -694,7 +694,7 @@ function deleteNode(id) {
   if (n.type === "top") { toast("顶事件不能删除", "error"); return; }
   if (!confirm(`确定要删除事件 ${id}（${n.name || id}）及其所有子事件吗？`)) return;
 
-  // 与 FreeFta 一致：删除中间事件时，其整棵子树一起从树中移除。
+  // 删除中间事件时，其整棵子树一起从树中移除。
   const ids = new Set(selfAndDescendants(id));
   model.nodes = model.nodes.filter(x => !ids.has(x.id));
   model.edges = model.edges.filter(e => !ids.has(e.from) && !ids.has(e.to));
@@ -717,7 +717,7 @@ function reparentNode(nodeId, newParentId) {
   const oldParentId = getParentId(nodeId);
   if (oldParentId === newParentId) return false; // 父事件没变，只移动位置
 
-  // 与 FreeFta 的 ftaPanelCanvas_MouseUp 一致：
+  // 画布鼠标释放：
   // 拖到新门节点后，挂到该门下面，并按新父节点已有子节点重新定位。
   const siblings = childrenOf(newParentId).filter(id => id !== nodeId);
   const maxX = siblings.length
@@ -1080,92 +1080,43 @@ function autoLayout() {
     return;
   }
 
-  // 与 FreeFta 的 FtaTmEvent.AutoArrange 相同的相对排列算法，
-  // 仅按当前网页节点尺寸放大水平/垂直间距，避免节点重叠。
+  // 通用分层树布局：按距顶事件的深度分层，同层按叶子权重等距排布并居中。
   const COL_W = 150;
   const ROW_H = 160;
-  const total = {};
-  function countLeaves(id, visiting) {
-    if (visiting.has(id)) throw new Error("模型存在环，无法自动排列");
-    const kids = childrenOf(id);
-    if (kids.length === 0) { total[id] = 1; return 1; }
-    visiting.add(id);
-    let sum = 0;
-    kids.forEach(k => { sum += countLeaves(k, visiting); });
-    visiting.delete(id);
-    total[id] = sum;
-    return sum;
+  const depth = {};
+  const queue = [[model.top, 0]];
+  while (queue.length) {
+    const [id, d] = queue.shift();
+    if (depth[id] !== undefined) continue;
+    depth[id] = d;
+    childrenOf(id).forEach(c => queue.push([c, d + 1]));
   }
-  try {
-    countLeaves(model.top, new Set());
-  } catch (err) {
-    toast(err.message, "error");
-    return;
-  }
-
-  function place(id, parentId, visiting) {
-    if (visiting.has(id)) return;
-    const n = getNode(id);
-    if (!n) return;
-    visiting.add(id);
+  const leaves = {};
+  function countLeaves(id, seen) {
+    if (seen.has(id)) return 1;
+    seen.add(id);
     const kids = childrenOf(id);
-    const all = total[id] || 0;
-
-    if (!parentId) {
-      n.x = Math.trunc(all / 2) * COL_W + 50;
-      n.y = 100;
-    } else {
-      const parent = getNode(parentId);
-      const basicKids = kids.filter(k => getNode(k) && getNode(k).type === "basic");
-      const middleKids = kids.filter(k => getNode(k) && getNode(k).type !== "basic");
-      const parentKids = childrenOf(parentId);
-      const parentBasicCount = parentKids.filter(k => getNode(k) && getNode(k).type === "basic").length;
-      const middleSiblings = parentKids.filter(k => getNode(k) && getNode(k).type !== "basic");
-
-      let baseX = parent.x - Math.trunc((total[parentId] || 0) / 2 - parentBasicCount) * COL_W;
-      for (let i = 0; i < middleSiblings.indexOf(id); i++) {
-        baseX += (total[middleSiblings[i]] || 0) * COL_W;
-      }
-      n.x = baseX + Math.trunc((total[id] || 0) / 2 * COL_W);
-      n.y = parent.y + ROW_H;
-
-      // 先放当前节点的直接底事件子节点，再递归排列中间事件子节点。
-      basicKids.forEach((kidId, idx) => {
-        const kid = getNode(kidId);
-        if (!kid) return;
-        kid.y = n.y + ROW_H;
-        if (all % 2 !== 0) {
-          kid.x = n.x - (Math.trunc(all / 2) - idx) * COL_W;
-        } else {
-          kid.x = n.x - Math.floor((all + 1) / 2 - idx) * COL_W + COL_W / 2;
-        }
-      });
-      middleKids.forEach(kidId => place(kidId, id, visiting));
-      visiting.delete(id);
-      return;
-    }
-
-    const basicKids = kids.filter(k => getNode(k) && getNode(k).type === "basic");
-    const middleKids = kids.filter(k => getNode(k) && getNode(k).type !== "basic");
-    basicKids.forEach((kidId, idx) => {
-      const kid = getNode(kidId);
-      if (!kid) return;
-      kid.y = n.y + ROW_H;
-      if (all % 2 !== 0) {
-        kid.x = n.x - (Math.trunc(all / 2) - idx) * COL_W;
-      } else {
-        kid.x = n.x - Math.floor((all + 1) / 2 - idx) * COL_W + COL_W / 2;
-      }
+    if (!kids.length) return 1;
+    return kids.reduce((s, k) => s + countLeaves(k, seen), 0);
+  }
+  Object.keys(depth).forEach(id => { leaves[id] = countLeaves(id, new Set()); });
+  const maxDepth = Math.max(...Object.values(depth));
+  for (let d = 0; d <= maxDepth; d++) {
+    const layer = Object.keys(depth).filter(id => depth[id] === d)
+      .sort((a, b) => (getNode(a).x - getNode(b).x) || a.localeCompare(b));
+    let cursor = 0;
+    layer.forEach(id => {
+      const w = leaves[id] * COL_W;
+      const n = getNode(id);
+      n.x = Math.round(cursor + w / 2) + 50;
+      n.y = 100 + d * ROW_H;
+      cursor += w;
     });
-    middleKids.forEach(kidId => place(kidId, id, visiting));
-    visiting.delete(id);
   }
-
-  place(model.top, null, new Set());
   fitView();
   render();
   syncModel();
-  toast("已按 FreeFta 规则自动排列", "ok");
+  toast("已按分层树布局自动排列", "ok");
 }
 
 function fitView() {
@@ -1463,7 +1414,7 @@ function onSvgPointerMove(e) {
     let rootX = rootInitial.x + dx;
     let rootY = rootInitial.y + dy;
 
-    // 与 FreeFta 一致：节点不能移到父节点上方，也不能超出左上边界。
+    // 节点不能移到父节点上方，也不能超出左上边界。
     rootX = Math.max(50, rootX);
     rootY = Math.max(60, rootY);
     const parentId = getParentId(dragState.id);

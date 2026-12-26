@@ -218,7 +218,8 @@ def normalize_model(model: Dict[str, Any]) -> Dict[str, Any]:
             if n.get("probability") in (None, ""):
                 node["probability"] = None
             else:
-                node["probability"] = float(_dec(n["probability"], f"{event_id} 概率"))
+                # 保留输入字符串的全部十进制位，避免先转 float 造成不可恢复的精度损失
+                node["probability"] = format(_dec(n["probability"], f"{event_id} 概率"), "f")
         if n.get("id_conflict"):
             node["id_conflict"] = True
         if n.get("common_cause"):
@@ -360,7 +361,7 @@ def make_demo_model() -> Dict[str, Any]:
 def collect_basic_events(model: Dict[str, Any]) -> List[Dict[str, Any]]:
     """按 X 编号升序收集“唯一底事件”。
 
-    FreeFta 中同一 X 编号可以重复出现在树的不同位置，但概率在
+    同一 X 编号可以重复出现在树的不同位置，但概率在
     “基本事件清单”中只保存一份；这里复现该语义。
     """
     m = normalize_model(model)

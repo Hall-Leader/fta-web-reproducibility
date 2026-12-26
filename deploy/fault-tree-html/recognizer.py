@@ -40,7 +40,7 @@ class ImageTooLargeError(ValueError):
     """图片文件或像素尺寸超过上限（由 app.py 转成 HTTP 413）。"""
 
 
-# 文字解析正则（与 FreeFta 的 X1/M1/T 编号风格一致）
+# 文字解析正则（X1/M1/T 编号风格）
 RE_EVENT_ID = re.compile(r"(?<![A-Za-z0-9])([Tt]|[Mm][0-9]+|[Gg][0-9]+|[Xx][0-9]+)(?![A-Za-z0-9])")
 RE_PROB = re.compile(r"[pP]\s*[=＝:：]?\s*(\d+(?:\.\d+)?|\.\d+)")
 RE_STANDALONE_DECIMAL = re.compile(r"(?<![A-Za-z0-9])(\d+\.\d+|\.\d+)(?![A-Za-z0-9])")
@@ -1489,7 +1489,7 @@ def recognize_fault_tree_image(image_bytes: bytes) -> Dict[str, Any]:
 
         r = float(c.get("r", 0))
         # 通用门符号过滤：
-        #   1) 小圆（FreeFta 风格门符号）；
+        #   1) 小圆（常见门符号）；
         #   2) 大圆但位于某个中间/顶事件矩形正下方，且没有识别出 X 编号
         #      —— 手绘图中门符号通常画得较大，容易被误判为底事件圆。
         near_rect = False

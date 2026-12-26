@@ -199,3 +199,20 @@
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+--------------------------------------------------------------------------------
+补充许可说明 / Additional licensing note (2026-12-26)
+
+本仓库所载故障树计算内核、前端布局与业务逻辑为依据公开文献独立编写的原创
+代码，不含任何第三方桌面故障树软件的源代码、反编译产物或派生代码。上述
+Apache-2.0 许可覆盖许可人依法享有著作权的原创内容。
+
+随包分发的第三方运行时与依赖（Pyodide、numpy、OpenCV、RapidOCR、Pillow、
+Shapely、PyYAML、ONNX Runtime 等）以及检测模型文件，按各自权利人的许可
+条款单独授权，不受本许可覆盖；详见 NOTICE。
+
+The fault tree solver, front-end layout and business logic in this repository
+are independently written from public literature and contain no source code,
+decompiled output or derivative code of any third-party desktop FTA software.
+Third-party runtimes, dependencies and model weights are distributed under
+their own licenses; see NOTICE.

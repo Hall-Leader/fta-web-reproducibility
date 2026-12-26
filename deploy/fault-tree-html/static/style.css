@@ -224,7 +224,7 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
 }
 .select-btn:hover { border-color: var(--brand); }
 
-/* FreeFta 风格拖拽换父事件：可放置目标高亮 */
+/* 拖拽换父事件：可放置目标高亮 */
 .fta-node.drop-target .event-rect,
 .fta-node.drop-target .event-circle {
   stroke: #f59e0b;

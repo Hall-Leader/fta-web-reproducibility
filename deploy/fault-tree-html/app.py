@@ -28,6 +28,7 @@ import logging
 import os
 import socket
 import threading
+from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 from flask import Flask, g, jsonify, render_template, request
@@ -446,10 +447,10 @@ def calc_cut_sets():
     text = (
         "【一、全部割集（布尔表达式展开，未吸收）】\n"
         + _set_lines(all_cs)
-        + "\n\n【二、最小割集（FreeFta 吸收律结果）】\n"
+        + "\n\n【二、最小割集（吸收律约简结果）】\n"
         + _set_lines(min_cs)
-        + "\n\n说明：FreeFta 菜单中的“最小割集”即第二部分的格式；"
-          "同一结构下应完全一致。"
+        + "\n\n说明：第一部分为布尔表达式展开的全部 DNF 项；"
+          "第二部分按吸收律删去包含更小割集的冗余项。"
     )
     return _calc_response("割集与最小割集", text,
                           {"all_cut_sets": all_cs, "min_cut_sets": min_cs})
@@ -464,7 +465,7 @@ def calc_min_cut_sets():
     text = (
         f"最小割集共 {len(min_cs)} 组：\n"
         + _set_lines(min_cs)
-        + "\n\n（格式与 FreeFta“最小割集”窗口一致）"
+        + "\n\n（按吸收律约简后的最小割集）"
     )
     return _calc_response("最小割集", text, {"min_cut_sets": min_cs})
 
@@ -481,8 +482,8 @@ def calc_top_probability():
     prob = algo.top_event_probability(model)
     text = (
         f"顶事件发生概率 P(T) = {_fmt(prob)}\n\n"
-        f"采用 FreeFta 的算法：比较最小割集数({len(cuts)})与最小径集数({len(paths)})，"
-        f"选取较少者（本次使用{'最小径集' if use_paths else '最小割集'}）做容斥原理精确展开。\n"
+        f"比较最小割集数({len(cuts)})与最小径集数({len(paths)})，"
+        f"选取较少者（本次使用{'最小径集' if use_paths else '最小割集'}）做容斥原理展开。\n"
         f"最小割集数：{len(cuts)}\n最小径集数：{len(paths)}"
     )
     return _calc_response("顶事件发生概率", text, {
@@ -504,15 +505,15 @@ def calc_structure_importance():
         numeric_text = chr(10).join(lines)
     else:
         numeric_text = (f"底事件数量为 {len(basics)} 个，超过 22 个时已省略逐状态数值展开；"
-                        "请参考上方的 FreeFta 定性比较链。")
+                        "请参考上方的结构重要度排序链。")
     text = (
-        "【FreeFta 定性比较链（与桌面版输出一致）】\n"
+        "【结构重要度排序链（Birnbaum 结构重要度）】\n"
         + chain
-        + "\n\n【数值结构重要度（补充真值表计算）】\n"
+        + "\n\n【数值结构重要度（真值表枚举）】\n"
         + numeric_text
     )
     return _calc_response("底事件结构重要度", text,
-                          {"freefta_chain": chain, "numeric": numeric})
+                          {"chain": chain, "numeric": numeric})
 
 
 @app.route("/api/calculate/probimportance", methods=["POST"])
@@ -526,7 +527,7 @@ def calc_prob_importance():
     text = (
         "底事件概率重要度 I_g(i)（按从大到小排列）：\n"
         + "\n".join(f"{eid}：{_fmt(val)}" for eid, val in ordered)
-        + "\n\n定义：I_g(i) = ∂P(T)/∂q_i（与 FreeFta“概率重要度”窗口一致）"
+        + "\n\n定义：I_g(i) = ∂P(T)/∂q_i（容斥多项式逐项求偏导）"
     )
     return _calc_response("底事件概率重要度", text, {
         "importance": {k: _fmt(v) for k, v in ig.items()},
@@ -541,19 +542,26 @@ def calc_critical_importance():
     _ensure_structure(model)
     _ensure_probabilities(model)
     ic = algo.critical_importance(model)
-    ordered = sorted(ic.items(), key=lambda kv: (-kv[1], kv[0]))
-    comparison = " > ".join(eid for eid, _ in ordered)
+    nan_result = any(isinstance(v, Decimal) and v.is_nan() for v in ic.values())
+    if nan_result:
+        ordered = sorted(ic.items(), key=lambda kv: kv[0])
+        comparison = "NaN（未定义）"
+    else:
+        ordered = sorted(ic.items(), key=lambda kv: (-kv[1], kv[0]))
+        comparison = " > ".join(eid for eid, _ in ordered)
+    warning = ("\n\n提示：" + algo.LAST_WARNING) if algo.LAST_WARNING else ""
     text = (
-        "底事件关键重要度 I_c(i)（按从大到小从左到右排列）：\n"
+        "底事件关键重要度 I_c(i)：\n"
         + comparison
         + "\n\n明细：\n"
         + "\n".join(f"{eid}：{_fmt(val)}" for eid, val in ordered)
-        + "\n\n定义：I_c(i) = q_i / P(T) × I_g(i)（与 FreeFta“临界重要度”一致）"
+        + "\n\n定义：I_c(i) = q_i / P(T) × I_g(i)"
+        + warning
     )
     return _calc_response("底事件关键重要度", text, {
         "importance": {k: _fmt(v) for k, v in ic.items()},
         "ordered": [eid for eid, _ in ordered],
-    }, comparison=comparison)
+    }, comparison=comparison, warning=algo.LAST_WARNING)
 
 
 @app.route("/api/calculate/truthtable", methods=["POST"])
@@ -594,7 +602,7 @@ def print_startup_banner(host: str, port: int) -> None:
     ip = get_lan_ip()
     loopback = host in ("127.0.0.1", "localhost", "::1")
     print("\n" + "=" * 68)
-    print("  网页版故障树计算程序（FreeFta 一致性内核）已启动")
+    print("  网页版故障树计算程序（公开算法独立内核）已启动")
     print("=" * 68)
     print(f"  监听地址：  {host}:{port}")
     print(f"  本机访问：  http://127.0.0.1:{port}")
