@@ -1,0 +1,231 @@
+[
+  {
+    "name": "S1",
+    "desc": "AND(OR(X1,X2), OR(X1,X3))，X1 为共因底事件",
+    "n_basic": 3,
+    "exact": "1.000999000000e-03",
+    "exact_frac_digits": 7,
+    "n_cut_sets": 2,
+    "n_path_sets": 2,
+    "cut_sets": [
+      "X1",
+      "X2*X3"
+    ],
+    "path_sets": [
+      "X1*X2",
+      "X1*X3"
+    ],
+    "auto_scale": 35,
+    "kernel_auto": "0.0010009990",
+    "rel_auto": 0.0,
+    "sig_auto": null,
+    "time_auto": 0.001,
+    "rel_28": 0.0,
+    "time_28": 0.0
+  },
+  {
+    "name": "S2",
+    "desc": "AND(X1,X1,X1)，同一底事件重复三次",
+    "n_basic": 1,
+    "exact": "1.000000000000e-03",
+    "exact_frac_digits": 1,
+    "n_cut_sets": 1,
+    "n_path_sets": 1,
+    "cut_sets": [
+      "X1"
+    ],
+    "path_sets": [
+      "X1"
+    ],
+    "auto_scale": 37,
+    "kernel_auto": "0.0010",
+    "rel_auto": 0.0,
+    "sig_auto": null,
+    "time_auto": 0.0,
+    "rel_28": 0.0,
+    "time_28": 0.0
+  },
+  {
+    "name": "S3",
+    "desc": "AND(G, OR(G',X3))，G 与 G' 同构且共享共因底事件 X1,X2",
+    "n_basic": 3,
+    "exact": "1.999000000000e-03",
+    "exact_frac_digits": 4,
+    "n_cut_sets": 2,
+    "n_path_sets": 1,
+    "cut_sets": [
+      "X1",
+      "X2"
+    ],
+    "path_sets": [
+      "X1*X2"
+    ],
+    "auto_scale": 35,
+    "kernel_auto": "0.0019990",
+    "rel_auto": 0.0,
+    "sig_auto": null,
+    "time_auto": 0.0,
+    "rel_28": 0.0,
+    "time_28": 0.0
+  },
+  {
+    "name": "S4",
+    "desc": "8 个 OR(X1,Xi) 串接与门，X1 共因共享",
+    "n_basic": 9,
+    "exact": "1.000000000000e-03",
+    "exact_frac_digits": 25,
+    "n_cut_sets": 2,
+    "n_path_sets": 8,
+    "cut_sets": [
+      "X1",
+      "X2*X3*X4*X5*X6*X7*X8*X9"
+    ],
+    "path_sets": [
+      "X1*X2",
+      "X1*X3",
+      "X1*X4",
+      "X1*X5",
+      "X1*X6",
+      "X1*X7",
+      "X1*X8",
+      "X1*X9"
+    ],
+    "auto_scale": 55,
+    "kernel_auto": "0.0010000000000000000000009990",
+    "rel_auto": 0.0,
+    "sig_auto": null,
+    "time_auto": 0.003,
+    "rel_28": 0.0,
+    "time_28": 0.003
+  },
+  {
+    "name": "S5",
+    "desc": "8 个 AND(X1,Xi) 并接或门，X1 共因共享",
+    "n_basic": 9,
+    "exact": "7.972055930056e-06",
+    "exact_frac_digits": 22,
+    "n_cut_sets": 8,
+    "n_path_sets": 2,
+    "cut_sets": [
+      "X1*X2",
+      "X1*X3",
+      "X1*X4",
+      "X1*X5",
+      "X1*X6",
+      "X1*X7",
+      "X1*X8",
+      "X1*X9"
+    ],
+    "path_sets": [
+      "X1",
+      "X2*X3*X4*X5*X6*X7*X8*X9"
+    ],
+    "auto_scale": 37,
+    "kernel_auto": "0.0000079720559300559720079990",
+    "rel_auto": 0.0,
+    "sig_auto": null,
+    "time_auto": 0.002,
+    "rel_28": 0.0,
+    "time_28": 0.002
+  },
+  {
+    "name": "S6",
+    "desc": "k=12 小概率结构，12 个或门全部共享 X1",
+    "n_basic": 13,
+    "exact": "1.000000000000e-03",
+    "exact_frac_digits": 37,
+    "n_cut_sets": 2,
+    "n_path_sets": 12,
+    "cut_sets": [
+      "X1",
+      "X2*X3*X4*X5*X6*X7*X8*X9*X10*X11*X12*X13"
+    ],
+    "path_sets": [
+      "X1*X10",
+      "X1*X11",
+      "X1*X12",
+      "X1*X13",
+      "X1*X2",
+      "X1*X3",
+      "X1*X4",
+      "X1*X5",
+      "X1*X6",
+      "X1*X7",
+      "X1*X8",
+      "X1*X9"
+    ],
+    "auto_scale": 68,
+    "kernel_auto": "0.0010000000000000000000000000000000009990",
+    "rel_auto": 0.0,
+    "sig_auto": null,
+    "time_auto": 0.025,
+    "rel_28": 9.99e-34,
+    "time_28": 0.025
+  },
+  {
+    "name": "S7_25",
+    "desc": "深度 25 的与链，每层重复 X1（q=1e-6）",
+    "n_basic": 1,
+    "exact": "1.000000000000e-06",
+    "exact_frac_digits": 1,
+    "n_cut_sets": 1,
+    "n_path_sets": 1,
+    "cut_sets": [
+      "X1"
+    ],
+    "path_sets": [
+      "X1"
+    ],
+    "auto_scale": 184,
+    "kernel_auto": "0.0000010",
+    "rel_auto": 0.0,
+    "sig_auto": null,
+    "time_auto": 0.001,
+    "rel_28": 0.0,
+    "time_28": 0.001
+  },
+  {
+    "name": "S7_80",
+    "desc": "深度 80 的与链，每层重复 X1（q=1e-6）",
+    "n_basic": 1,
+    "exact": "1.000000000000e-06",
+    "exact_frac_digits": 1,
+    "n_cut_sets": 1,
+    "n_path_sets": 1,
+    "cut_sets": [
+      "X1"
+    ],
+    "path_sets": [
+      "X1"
+    ],
+    "auto_scale": 512,
+    "kernel_auto": "0.0000010",
+    "rel_auto": 0.0,
+    "sig_auto": null,
+    "time_auto": 0.004,
+    "rel_28": 0.0,
+    "time_28": 0.004
+  },
+  {
+    "name": "S7_120",
+    "desc": "深度 120 的与链，每层重复 X1（q=1e-6）",
+    "n_basic": 1,
+    "exact": "1.000000000000e-06",
+    "exact_frac_digits": 1,
+    "n_cut_sets": 1,
+    "n_path_sets": 1,
+    "cut_sets": [
+      "X1"
+    ],
+    "path_sets": [
+      "X1"
+    ],
+    "auto_scale": 512,
+    "kernel_auto": "0.0000010",
+    "rel_auto": 0.0,
+    "sig_auto": null,
+    "time_auto": 0.007,
+    "rel_28": 0.0,
+    "time_28": 0.007
+  }
+]

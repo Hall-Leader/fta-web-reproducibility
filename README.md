@@ -1,0 +1,56 @@
+# 网页化故障树分析系统——论文复现与公开存缴
+
+本仓库为论文《网页化故障树分析系统设计与实现》的代码、离线单 HTML 版与试验数据存缴材料。
+
+## 1. 内容清单
+
+| 路径 | 说明 |
+| --- | --- |
+| `deploy/fault-tree-html/` | B/S 端最新部署代码（含可调工作精度内核 `fta_algorithm.py`、Flask 路由、前端、模型校验、识图与启动脚本） |
+| `standalone/fta-offline.html` | 免服务离线单 HTML 版，界面、Pyodide 运行时、依赖 wheel、OCR/YOLO 资源与业务代码全部内嵌，双击可用；已同步内嵌同一可调工作精度内核 |
+| `data/*.json` | 论文全部试验的原始输出（基准算例、小概率、30 棵随机树、自动选档、共因树边界、端到端与互斥分段计时） |
+
+`deploy/fault-tree-html/wheels/` 为约 221 MB 的平台二进制依赖包，未纳入本仓库；离线部署时可从原交付包获取，或按 `requirements.txt` 安装。`models/yolo_fta_best.pt`（6,206,762 B）保留在部署目录中。
+
+## 2. 运行与复现
+
+### B/S 端
+
+```bash
+cd deploy/fault-tree-html
+python start.py        # 或 start.bat / start.sh
+```
+
+浏览器访问 `http://127.0.0.1:8000/index.html`。默认监听 `127.0.0.1`，可用 `FTA_HOST`、`FTA_PORT`、`FTA_API_TOKEN` 配置。推荐使用 CPython 3.12（Windows x64 或 Linux x86-64）。
+
+### 单 HTML 版
+
+用兼容浏览器直接打开 `standalone/fta-offline.html`。内嵌运行时为 **Pyodide 0.27.7（CPython 3.12, WebAssembly）**，通过 Web Worker 在浏览器后台线程执行计算与识图；内嵌主要依赖包括 numpy 2.0.2、opencv-python 4.10.0.84、Pillow 10.2.0、Shapely 2.0.6、PyYAML 6.0.2、pyclipper 1.3.0.post5、RapidOCR/rapidocr-onnxruntime 1.2.3 与 ONNX Runtime。文件大小 73,890,357 B，不联网、不起服务、不依赖 CDN。
+
+### 工作精度模式
+
+默认兼容模式 `CS_MAX_SCALE = 28`，与 FreeFta V1.3 逐位兼容。计算前调用：
+
+```python
+import fta_algorithm as algo
+algo.set_cs_max_scale("auto", r=28)   # 按树结构自动选档（上限 512 位）
+# 或 algo.set_cs_max_scale(96)        # 固定高精度档
+# 或 algo.set_cs_max_scale(28)        # 恢复逐位兼容模式
+```
+
+自动选档公式：`s = max(28, ceil(e) + ceil(log10(2^K - 1)) + r)`，其中 `e` 为最小割集概率量级的负对数上界，`K = min(|最小割集|, |最小径集|)`，在构造树结构时以 O(|节点|) 递推得到。
+
+### 数值复现要点
+
+- 基准算例与 `data/experiment_results.json`：4 个算例 24 个字段与 FreeFta V1.3 对照；30 棵随机树由 `random.Random(20261125)` 单一随机流生成（`randint(6,10)`、`round(uniform(0.05,0.95),4)`、等概率相邻子树合并），精确参考值由 2ⁿ 状态有理数枚举得到。
+- `data/hp_results.json`、`data/hp_extra.json`、`data/auto_results.json`：k=12 小概率算例（q=0.01/0.001/0.0001）在固定档 s=28/48/64/96 与自动选档下的 P(T)、重要度与临界重要度。
+- `data/shared_results.json`、`data/shared_random_results.json`：共因底事件与重复结构下的自动选档边界验证（39 棵树逐位相等）。
+- `data/timing_results.json`：k=8~12 端到端与同一次调用内互斥分段的逐次计时（每档 5 次 + 冷启动），Windows 11 / Python 3.14.3 / 32 逻辑处理器。
+
+## 3. 许可、来源与合规说明
+
+本仓库以 **Apache License, Version 2.0** 发布，完整条款见 `LICENSE`；第三方来源、权利范围与随包组件说明见 `NOTICE`。
+
+`fta_algorithm.py` 依据 NUREG-0492 等公开方法自行编码实现，其算法分支、事件排序与定点舍入规则参照 FreeFta V1.3 反编译源码中对应规则整理，以与该版本逐位兼容。因此与 FreeFta V1.3 的一致属于**兼容性与移植一致性检验**，不构成两套独立实现之间的交叉验证；独立精度核对以精确有理数枚举与解析值完成。Apache-2.0 仅覆盖许可人依法享有著作权的内容，第三方对 FreeFta V1.3 及其派生实现可能享有的权利不因本许可而获得授权或放弃。
+
+浏览器端识别依赖门符号颜色；灰度图上绿色掩码失效，全部门按或门处理，识别结果仅用于辅助录入，计算前须人工核对事件编号、连线、门类型和概率。
