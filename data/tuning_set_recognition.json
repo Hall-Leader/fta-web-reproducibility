@@ -1,0 +1,391 @@
+{
+ "dataset": "9 张检测模型调参样图（非独立测试集）",
+ "protocol": "人工目视真值标注；计数级 P/R/F1；整树正确=节点/边/门/AND/OR五项计数全一致",
+ "n_images": 9,
+ "exact_tree_images": 4,
+ "exact_tree_rate": 0.4444,
+ "mean_gate_type_accuracy": 0.8607,
+ "green_gate_images": {
+  "n": 5,
+  "exact_tree_images": 4,
+  "mean_gate_type_accuracy": 0.9778
+ },
+ "grayscale_photo_images": {
+  "n": 4,
+  "exact_tree_images": 0,
+  "AND_recall": 0.0,
+  "mean_node_recall": 0.8908
+ },
+ "macro_micro": {
+  "nodes": {
+   "macro_precision": 0.9883,
+   "macro_recall": 0.9515,
+   "macro_f1": 0.9695,
+   "micro_precision": 0.9919,
+   "micro_recall": 0.9721
+  },
+  "edges": {
+   "macro_precision": 0.9877,
+   "macro_recall": 0.942,
+   "macro_f1": 0.9643,
+   "micro_precision": 0.9915,
+   "micro_recall": 0.9669
+  },
+  "gates": {
+   "macro_precision": 0.9722,
+   "macro_recall": 1.0,
+   "macro_f1": 0.9859,
+   "micro_precision": 0.981,
+   "micro_recall": 1.0
+  },
+  "AND": {
+   "macro_precision": 0.3704,
+   "macro_recall": 0.5556,
+   "macro_f1": 0.4444,
+   "micro_precision": 0.75,
+   "micro_recall": 0.4615
+  },
+  "OR": {
+   "macro_precision": 0.8499,
+   "macro_recall": 0.9869,
+   "macro_f1": 0.9133,
+   "micro_precision": 0.9072,
+   "micro_recall": 0.9778
+  }
+ },
+ "per_image": [
+  {
+   "file": "0cc690f79fb49fc3b5e6d38095888d34.jpg",
+   "note": "灰度照片；T/G1~G5",
+   "seconds": 7.37,
+   "truth": {
+    "rect": 6,
+    "circle": 7,
+    "nodes": 13,
+    "edges": 12,
+    "gates": 6,
+    "AND": 3,
+    "OR": 3
+   },
+   "pred": {
+    "nodes": 11,
+    "edges": 10,
+    "gates": 6,
+    "AND": 0,
+    "OR": 6
+   },
+   "precision": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 1.0,
+    "AND": 0.0,
+    "OR": 0.5
+   },
+   "recall": {
+    "nodes": 0.8461538461538461,
+    "edges": 0.8333333333333334,
+    "gates": 1.0,
+    "AND": 0.0,
+    "OR": 1.0
+   },
+   "gate_type_accuracy": 0.5,
+   "exact_tree_count_match": false
+  },
+  {
+   "file": "3eea374ca713b93e18a6c492e1f22103.jpg",
+   "note": "灰度照片；中文事件名，无X/M编号",
+   "seconds": 7.37,
+   "truth": {
+    "rect": 8,
+    "circle": 11,
+    "nodes": 19,
+    "edges": 18,
+    "gates": 6,
+    "AND": 1,
+    "OR": 5
+   },
+   "pred": {
+    "nodes": 16,
+    "edges": 14,
+    "gates": 8,
+    "AND": 0,
+    "OR": 8
+   },
+   "precision": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 0.75,
+    "AND": 0.0,
+    "OR": 0.625
+   },
+   "recall": {
+    "nodes": 0.8421052631578947,
+    "edges": 0.7777777777777778,
+    "gates": 1.0,
+    "AND": 0.0,
+    "OR": 1.0
+   },
+   "gate_type_accuracy": 0.8333,
+   "exact_tree_count_match": false
+  },
+  {
+   "file": "d5554016871bffce1bd24e96f59a9869.jpg",
+   "note": "灰度照片；含菱形X2；T/G1~G6",
+   "seconds": 8.8,
+   "truth": {
+    "rect": 7,
+    "circle": 9,
+    "nodes": 16,
+    "edges": 15,
+    "gates": 7,
+    "AND": 1,
+    "OR": 6
+   },
+   "pred": {
+    "nodes": 14,
+    "edges": 13,
+    "gates": 7,
+    "AND": 0,
+    "OR": 7
+   },
+   "precision": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 1.0,
+    "AND": 0.0,
+    "OR": 0.8571428571428571
+   },
+   "recall": {
+    "nodes": 0.875,
+    "edges": 0.8666666666666667,
+    "gates": 1.0,
+    "AND": 0.0,
+    "OR": 1.0
+   },
+   "gate_type_accuracy": 0.8571,
+   "exact_tree_count_match": false
+  },
+  {
+   "file": "s.jpg",
+   "note": "绿色门CAD图；仅矩形，截断层",
+   "seconds": 5.89,
+   "truth": {
+    "rect": 13,
+    "circle": 0,
+    "nodes": 13,
+    "edges": 12,
+    "gates": 13,
+    "AND": 0,
+    "OR": 13
+   },
+   "pred": {
+    "nodes": 13,
+    "edges": 12,
+    "gates": 13,
+    "AND": 0,
+    "OR": 13
+   },
+   "precision": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 1.0,
+    "AND": 0.0,
+    "OR": 1.0
+   },
+   "recall": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 1.0,
+    "AND": 1.0,
+    "OR": 1.0
+   },
+   "gate_type_accuracy": 1.0,
+   "exact_tree_count_match": true
+  },
+  {
+   "file": "sss.jpg",
+   "note": "绿色门CAD图；T/M/X编号",
+   "seconds": 12.23,
+   "truth": {
+    "rect": 13,
+    "circle": 23,
+    "nodes": 36,
+    "edges": 35,
+    "gates": 13,
+    "AND": 1,
+    "OR": 12
+   },
+   "pred": {
+    "nodes": 36,
+    "edges": 35,
+    "gates": 13,
+    "AND": 1,
+    "OR": 12
+   },
+   "precision": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 1.0,
+    "AND": 1.0,
+    "OR": 1.0
+   },
+   "recall": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 1.0,
+    "AND": 1.0,
+    "OR": 1.0
+   },
+   "gate_type_accuracy": 1.0,
+   "exact_tree_count_match": true
+  },
+  {
+   "file": "WIN_20260920_08_01_22_Pro.jpg",
+   "note": "纸质拍摄图；S1~S9/Z1~Z5编号",
+   "seconds": 6.94,
+   "truth": {
+    "rect": 6,
+    "circle": 11,
+    "nodes": 17,
+    "edges": 16,
+    "gates": 6,
+    "AND": 2,
+    "OR": 4
+   },
+   "pred": {
+    "nodes": 19,
+    "edges": 18,
+    "gates": 6,
+    "AND": 0,
+    "OR": 6
+   },
+   "precision": {
+    "nodes": 0.8947368421052632,
+    "edges": 0.8888888888888888,
+    "gates": 1.0,
+    "AND": 0.0,
+    "OR": 0.6666666666666666
+   },
+   "recall": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 1.0,
+    "AND": 0.0,
+    "OR": 1.0
+   },
+   "gate_type_accuracy": 0.6667,
+   "exact_tree_count_match": false
+  },
+  {
+   "file": "微信图片_20260911081626_11_30.jpg",
+   "note": "绿色门CAD图；A1/M/X编号",
+   "seconds": 13.85,
+   "truth": {
+    "rect": 19,
+    "circle": 28,
+    "nodes": 47,
+    "edges": 46,
+    "gates": 19,
+    "AND": 2,
+    "OR": 17
+   },
+   "pred": {
+    "nodes": 47,
+    "edges": 46,
+    "gates": 19,
+    "AND": 2,
+    "OR": 17
+   },
+   "precision": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 1.0,
+    "AND": 1.0,
+    "OR": 1.0
+   },
+   "recall": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 1.0,
+    "AND": 1.0,
+    "OR": 1.0
+   },
+   "gate_type_accuracy": 1.0,
+   "exact_tree_count_match": true
+  },
+  {
+   "file": "微信图片_20260911082435_70_19.jpg",
+   "note": "绿色门CAD图；T1/M/X编号",
+   "seconds": 13.29,
+   "truth": {
+    "rect": 15,
+    "circle": 27,
+    "nodes": 42,
+    "edges": 41,
+    "gates": 15,
+    "AND": 2,
+    "OR": 13
+   },
+   "pred": {
+    "nodes": 42,
+    "edges": 41,
+    "gates": 15,
+    "AND": 2,
+    "OR": 13
+   },
+   "precision": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 1.0,
+    "AND": 1.0,
+    "OR": 1.0
+   },
+   "recall": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 1.0,
+    "AND": 1.0,
+    "OR": 1.0
+   },
+   "gate_type_accuracy": 1.0,
+   "exact_tree_count_match": true
+  },
+  {
+   "file": "微信图片_20260911085757_1199_44.jpg",
+   "note": "绿色门CAD图；T/M/X编号",
+   "seconds": 16.8,
+   "truth": {
+    "rect": 18,
+    "circle": 30,
+    "nodes": 48,
+    "edges": 47,
+    "gates": 18,
+    "AND": 1,
+    "OR": 17
+   },
+   "pred": {
+    "nodes": 48,
+    "edges": 47,
+    "gates": 18,
+    "AND": 3,
+    "OR": 15
+   },
+   "precision": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 1.0,
+    "AND": 0.3333333333333333,
+    "OR": 1.0
+   },
+   "recall": {
+    "nodes": 1.0,
+    "edges": 1.0,
+    "gates": 1.0,
+    "AND": 1.0,
+    "OR": 0.8823529411764706
+   },
+   "gate_type_accuracy": 0.8889,
+   "exact_tree_count_match": false
+  }
+ ]
+}

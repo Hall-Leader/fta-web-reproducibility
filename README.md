@@ -10,6 +10,7 @@
 | `standalone/fta-offline.html` | 免服务离线单 HTML 版，界面、Pyodide 运行时、依赖 wheel、OCR/YOLO 资源与业务代码全部内嵌，双击可用；已同步内嵌同一独立内核 |
 | `experiments/run_experiments.py` | 独立内核的数值验证与计时脚本（精确有理数 2ⁿ 状态枚举、解析式对照、两处行为修复验证） |
 | `data/independent_kernel_results.json` | 独立内核的全部试验原始输出（当前论文数据以此文件为准） |
+| `data/tuning_set_recognition.json` | 9 张检测模型调参样图的人工真值标注与计数级识图诊断指标（非独立测试集；原图因版权未随仓库公开） |
 | `data/*.json`（其余） | 历史版本试验输出，仅作溯源对照，不作为当前论文数据 |
 
 `deploy/fault-tree-html/wheels/` 为约 221 MB 的平台二进制依赖包，未纳入本仓库；离线部署时可从原交付包获取，或按 `requirements.txt` 安装。`models/yolo_fta_best.pt`（6,206,762 B）保留在部署目录中。
