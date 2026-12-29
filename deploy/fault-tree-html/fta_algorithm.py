@@ -43,7 +43,8 @@ LAST_WARNING: str = ""
 
 MAX_EXPANDED_TERMS = 20_000     # 候选展开项上限
 MAX_IE_SETS = 16                # 容斥集合数上限
-MAX_TRUTH_TABLE_EVENTS = 22     # 真值表枚举底事件数上限
+MAX_TRUTH_TABLE_EVENTS = 20     # 真值表枚举底事件数硬上限
+MAX_TRUTH_TABLE_ROWS = 4096     # 真值表默认输出行数上限（默认最多 12 个底事件）
 MAX_AUTO_SCALE = 512            # 自动选档小数位上限
 
 
@@ -448,11 +449,11 @@ def _top_value(tree: _Tree, state: Dict[str, int], nid: str) -> int:
     return int(all(vals)) if tree.gate(nid) == "AND" else int(any(vals))
 
 
-def truth_table(model: Dict[str, Any], max_rows: int = 4096) -> Dict[str, Any]:
+def truth_table(model: Dict[str, Any], max_rows: int = MAX_TRUTH_TABLE_ROWS) -> Dict[str, Any]:
     tree = _Tree(model)
     events = tree.sorted_basic_ids()
     n = len(events)
-    if n > 20 or (1 << n) > max_rows:
+    if n > MAX_TRUTH_TABLE_EVENTS or (1 << n) > max_rows:
         raise ModelError(f"底事件数 {n} 超过真值表枚举上限")
     rows = []
     for bits in itertools.product((0, 1), repeat=n):
